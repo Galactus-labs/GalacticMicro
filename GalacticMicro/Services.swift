@@ -27,7 +27,7 @@ enum Services {
         // this task alone. Other tasks ask by message.
         var files: [String: String] = [
             "readme.txt": "Welcome to GalacticMicro.\nEvery service here is a separate task.\nTry: ps, ls, cat readme.txt, date, echo hi",
-            "about.txt": "GalacticMicro v0.1 — a user-mode microkernel.\nKernel: scheduler + IPC + task table. Nothing else."
+            "about.txt": "GalacticMicro v0.2 — a user-mode microkernel.\nKernel: scheduler + IPC + task table. Nothing else."
         ]
         kernel.spawn(name: "fs") { msg, _ in
             switch msg.kind {
@@ -70,7 +70,7 @@ enum Services {
                 case "":
                     return []
                 case "help":
-                    return [out("commands: help  ps  ls  cat <file>  write <file> <text>  date  echo <text>  ipc")]
+                    return [out("commands: help  ps  ls  cat <file>  write <file> <text>  date  echo <text>  ipc  programs  run <guest>")]
                 case "ps":
                     let rows = kernel.tasks.values.sorted { $0.id < $1.id }
                         .map { "  \($0.id)  \($0.name)" }.joined(separator: "\n")
@@ -93,6 +93,22 @@ enum Services {
                 case "date":
                     return [Message(from: shellId, to: kernel.taskId(named: "clock") ?? shellId,
                                     kind: "clock.now", payload: "")]
+                case "programs":
+                    let names = GuestPrograms.bundled.map { $0.name }.joined(separator: "  ")
+                    return [out("guest programs: \(names)")]
+                case "run":
+                    guard let program = GuestPrograms.bundled.first(where: { $0.name == arg }) else {
+                        return [out("run: no guest program '\(arg)' (try programs)")]
+                    }
+                    // Spawn the guest as its own task; it runs only
+                    // when the scheduler delivers its start message.
+                    let guestId = kernel.spawn(name: "guest:\(program.name)") { msg, kernel in
+                        if msg.kind == "guest.start" {
+                            GuestVM(program: program, pid: msg.to).run(kernel: kernel)
+                        }
+                        return []
+                    }
+                    return [Message(from: shellId, to: guestId, kind: "guest.start", payload: "")]
                 default:
                     return [out("\(cmd): unknown command (try help)")]
                 }
@@ -106,7 +122,7 @@ enum Services {
         // Boot banner, sent the microkernel way: a message.
         if let console = kernel.taskId(named: "console") {
             kernel.send(Message(from: 0, to: console, kind: "console.write",
-                                payload: "GalacticMicro v0.1 — user-mode microkernel\n4 tasks booted: console, clock, fs, shell\nType 'help' and tap Send."))
+                                payload: "GalacticMicro v0.2 — user-mode microkernel\n4 tasks booted: console, clock, fs, shell. Guests: run hello\nType 'help' and tap Send."))
         }
     }
 }
