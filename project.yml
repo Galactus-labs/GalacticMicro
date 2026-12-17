@@ -1,0 +1,14 @@
+name: GalacticMicro
+options:
+  bundleIdPrefix: uk.bonjo-client
+targets:
+  GalacticMicro:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [GalacticMicro]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: uk.bonjo-client.GalacticMicro
+      INFOPLIST_FILE: GalacticMicro/Info.plist
+      TARGETED_DEVICE_FAMILY: "1,2"
+      SWIFT_VERSION: "5.0"

@@ -1,0 +1,40 @@
+# GalacticMicro — unsigned IPA build on Codemagic (free tier).
+# Tiny Swift app: no kernel bundle, no dependencies, builds in
+# a few minutes. Manual-start only so pushes don't burn minutes.
+workflows:
+  galacticmicro-ipa:
+    name: Build GalacticMicro IPA (unsigned)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Generate Xcode project
+        script: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodegen generate
+      - name: Archive GalacticMicro (unsigned)
+        script: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project GalacticMicro.xcodeproj \
+            -scheme GalacticMicro \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$CM_BUILD_DIR/GalacticMicro.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+      - name: Package IPA
+        script: |
+          set -euo pipefail
+          APP=$(find "$CM_BUILD_DIR/GalacticMicro.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)
+          echo "App: $APP"
+          mkdir -p "$CM_BUILD_DIR/Payload"
+          cp -R "$APP" "$CM_BUILD_DIR/Payload/"
+          cd "$CM_BUILD_DIR"
+          zip -qry GalacticMicro-unsigned.ipa Payload
+          ls -lh GalacticMicro-unsigned.ipa
+    artifacts:
+      - GalacticMicro-unsigned.ipa
