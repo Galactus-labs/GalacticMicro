@@ -27,7 +27,7 @@ enum Services {
         // this task alone. Other tasks ask by message.
         var files: [String: String] = [
             "readme.txt": "Welcome to GalacticMicro.\nEvery service here is a separate task.\nTry: ps, ls, cat readme.txt, date, echo hi",
-            "about.txt": "GalacticMicro v0.2 — a user-mode microkernel.\nKernel: scheduler + IPC + task table. Nothing else."
+            "about.txt": "GalacticMicro v0.3 — a user-mode microkernel.\nKernel: scheduler + IPC + task table. Nothing else."
         ]
         kernel.spawn(name: "fs") { msg, _ in
             switch msg.kind {
@@ -70,7 +70,7 @@ enum Services {
                 case "":
                     return []
                 case "help":
-                    return [out("commands: help  ps  ls  cat <file>  write <file> <text>  date  echo <text>  ipc  programs  run <guest>")]
+                    return [out("commands: help  ps  ls  cat <file>  write <file> <text>  date  echo <text>  ipc  programs  run <guest>  roms  boot <rom>")]
                 case "ps":
                     let rows = kernel.tasks.values.sorted { $0.id < $1.id }
                         .map { "  \($0.id)  \($0.name)" }.joined(separator: "\n")
@@ -109,6 +109,14 @@ enum Services {
                         return []
                     }
                     return [Message(from: shellId, to: guestId, kind: "guest.start", payload: "")]
+                case "roms":
+                    let names = BundledRoms.all.map { "\($0.name) \($0.version)" }.joined(separator: "  ")
+                    return [out("ROMs: \(names)")]
+                case "boot":
+                    guard let rom = BundledRoms.all.first(where: { $0.name.lowercased() == arg.lowercased() }) else {
+                        return [out("boot: no ROM '\(arg)' (try roms)")]
+                    }
+                    return rom.boot(kernel: kernel, from: shellId)
                 default:
                     return [out("\(cmd): unknown command (try help)")]
                 }
@@ -122,7 +130,7 @@ enum Services {
         // Boot banner, sent the microkernel way: a message.
         if let console = kernel.taskId(named: "console") {
             kernel.send(Message(from: 0, to: console, kind: "console.write",
-                                payload: "GalacticMicro v0.2 — user-mode microkernel\n4 tasks booted: console, clock, fs, shell. Guests: run hello\nType 'help' and tap Send."))
+                                payload: "GalacticMicro v0.3 — user-mode microkernel\n4 tasks booted: console, clock, fs, shell. ROMs: boot Galactic\nType 'help' and tap Send."))
         }
     }
 }
