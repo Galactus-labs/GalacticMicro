@@ -21,3 +21,11 @@ task's memory; the message is the only door.
 
 Unsigned IPA via Codemagic (`codemagic.yaml`, manual start).
 Sideload with AltStore/SideStore.
+
+## ROMs (.grom)
+
+Tap **Import ROM** on the home screen and pick a `.grom` file from
+Files. It boots right away and gets its own tile. Format: manifest
+(`name:`, `identifier:`, `version:`, `init:`), a `---` line, then
+`[guest:name]` program sections and `[file:name]` file sections.
+Guest commands: `programs`, `run <guest>`, `roms`, `boot <rom>`.

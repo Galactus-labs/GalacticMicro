@@ -33,6 +33,7 @@ final class KernelTask {
 
 final class Kernel: ObservableObject {
     @Published var consoleLines: [String] = []
+    @Published var importedRoms: [Rom] = [] // .grom files the user imported
     private(set) var tasks: [Int: KernelTask] = [:]
     private var nextId = 1
     private var queue: [Message] = []

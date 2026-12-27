@@ -1,0 +1,13 @@
+name: MyFirst
+identifier: uk.bonjo-client.myfirst
+version: 1.0
+init: hello
+---
+[guest:hello]
+PRINTS "Hello from MY ROM!"
+SYSCALL 2
+PRINT R0
+PRINTS "Edit me in Notes, then Import ROM again."
+HALT
+[file:mine.txt]
+This file came from my-first.grom.

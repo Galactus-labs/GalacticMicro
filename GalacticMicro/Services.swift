@@ -110,10 +110,10 @@ enum Services {
                     }
                     return [Message(from: shellId, to: guestId, kind: "guest.start", payload: "")]
                 case "roms":
-                    let names = BundledRoms.all.map { "\($0.name) \($0.version)" }.joined(separator: "  ")
+                    let names = (kernel.importedRoms + BundledRoms.all).map { "\($0.name) \($0.version)" }.joined(separator: "  ")
                     return [out("ROMs: \(names)")]
                 case "boot":
-                    guard let rom = BundledRoms.all.first(where: { $0.name.lowercased() == arg.lowercased() }) else {
+                    guard let rom = (kernel.importedRoms + BundledRoms.all).first(where: { $0.name.lowercased() == arg.lowercased() }) else {
                         return [out("boot: no ROM '\(arg)' (try roms)")]
                     }
                     return rom.boot(kernel: kernel, from: shellId)
